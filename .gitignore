@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Builds
+dist/
+build/
+
+# Variables and secrets
+.env*
+!.env*example
+
+# Generated prisma client
+**/src/generated/
+
+# Tests
+coverage/
+
+# System
+.DS_Store
+.vscode/
+.idea/
+*.log
