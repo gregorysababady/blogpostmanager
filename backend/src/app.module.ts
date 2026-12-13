@@ -8,7 +8,10 @@ import { PrismaModule } from './prisma/prisma.module.js';
     ConfigModule.forRoot({
       isGlobal: true,
       cache: true,
-      envFilePath: '../.env',
+      envFilePath: [
+        `../.env.${process.env.NODE_ENV ?? 'development'}`,
+        '../.env',
+      ],
       validate,
     }),
     PrismaModule,

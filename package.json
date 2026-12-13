@@ -1,8 +1,14 @@
 {
-  "devDependencies": {
-    "@swc/core": "^1.16.30",
-    "@vitest/coverage-v8": "^5.1.2",
-    "unplugin-swc": "^2.0.0",
-    "vitest": "^5.1.2"
-  }
+    "devDependencies": {
+        "@swc/core": "^1.16.30",
+        "@vitest/coverage-v8": "^5.1.2",
+        "unplugin-swc": "^2.0.0",
+        "vitest": "^5.1.2"
+    },
+    "scripts": {
+        "db:dev": "docker compose --env-file .env --env-file .env.development -f docker-compose.yml -f docker-compose.dev.yml up -d db",
+        "up:dev": "docker compose --env-file .env --env-file .env.development up --build",
+        "up:prod": "docker compose --env-file .env --env-file .env.production up --build -d",
+        "down": "docker compose down"
+    }
 }

@@ -38,7 +38,7 @@ services:
             test:
                 [
                     "CMD-SHELL",
-                    "wget -qO- ${APP_URL:-http://localhost:8080}/api/health || exit 1",
+                    "wget -qO- ${API_URL:-http://localhost:8080}/api/health || exit 1",
                 ]
             interval: 10s
             timeout: 5s
