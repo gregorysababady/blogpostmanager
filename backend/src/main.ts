@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import helmet from 'helmet';
 import { AppModule } from './app.module.js';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -26,6 +27,19 @@ async function bootstrap() {
       forbidNonWhitelisted: true, // ...and rejects the request with a 400 if there are any
       transform: true, // turns the body into an instance of the DTO
     }),
+  );
+
+  // Swagger config
+  const swaggerConfig = new DocumentBuilder()
+    .setTitle('Blog Post Manager API')
+    .setDescription('REST API to create, read, update and delete blog posts')
+    .setVersion('1.0')
+    .addBearerAuth()
+    .build();
+  SwaggerModule.setup(
+    'api/docs',
+    app,
+    SwaggerModule.createDocument(app, swaggerConfig),
   );
 
   // Closes the database connection cleanly when the app stops
