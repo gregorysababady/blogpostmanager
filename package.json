@@ -10,5 +10,14 @@
         "up:dev": "docker compose --env-file .env --env-file .env.development up --build",
         "up:prod": "docker compose --env-file .env --env-file .env.production up --build -d",
         "down": "docker compose down"
+    },
+    "dependencies": {
+        "@hookform/resolvers": "^7.0.16",
+        "@tailwindcss/vite": "^4.3.5",
+        "@tanstack/react-query": "^5.108.7",
+        "react-hook-form": "^7.93.0",
+        "react-router": "^8.5.4",
+        "tailwindcss": "^4.3.5",
+        "zod": "^4.6.7"
     }
 }
