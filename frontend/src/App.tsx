@@ -1,7 +1,12 @@
+import { createBrowserRouter, RouterProvider } from "react-router";
+import HomePage from "./pages/HomePage";
+import LoginPage from "./pages/auth/LoginPage";
+
+const router = createBrowserRouter([
+	{ path: "/", element: <HomePage /> },
+	{ path: "/login", element: <LoginPage /> },
+]);
+
 export default function App() {
-	return (
-		<main className="mx-auto max-w-3xl p-6">
-			<h1 className="text-3xl font-bold">Blog Post Manager</h1>
-		</main>
-	);
+	return <RouterProvider router={router} />;
 }
