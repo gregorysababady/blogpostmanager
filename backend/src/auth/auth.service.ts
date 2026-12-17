@@ -3,8 +3,7 @@ import { JwtService } from '@nestjs/jwt';
 import { compare, hash } from 'bcryptjs';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { RegisterDto } from './dto/register.dto.js';
-
-const SALT_ROUNDS = 10;
+import { normalizeEmail, SALT_ROUNDS } from './password.js';
 
 export interface AuthUser {
   id: string;
@@ -19,7 +18,7 @@ export class AuthService {
   ) {}
 
   async register(dto: RegisterDto) {
-    const email = this.normalizeEmail(dto.email);
+    const email = normalizeEmail(dto.email);
 
     const existing = await this.prisma.user.findUnique({ where: { email } });
     if (existing) {
@@ -39,7 +38,7 @@ export class AuthService {
     password: string,
   ): Promise<AuthUser | null> {
     const user = await this.prisma.user.findUnique({
-      where: { email: this.normalizeEmail(email) },
+      where: { email: normalizeEmail(email) },
     });
     if (!user) {
       return null;
