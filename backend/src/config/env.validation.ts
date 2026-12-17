@@ -25,7 +25,7 @@ class EnvironmentVariables {
   @Min(1)
   @Max(65535)
   @IsOptional()
-  PORT: number = 8080;
+  API_PORT: number = 8080;
 
   @IsString()
   @IsNotEmpty()

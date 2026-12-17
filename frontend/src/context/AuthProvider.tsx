@@ -10,18 +10,22 @@ import { setUnauthorizedHandler } from "../api/client";
 import { tokenStorage } from "../api/token";
 import type { AuthUser, LoginInput, RegisterInput } from "../types";
 import { AuthContext, type AuthStatus } from "./auth-context";
+import { useQueryClient } from "@tanstack/react-query";
 
 export function AuthProvider({ children }: { children: ReactNode }) {
 	const [user, setUser] = useState<AuthUser | null>(null);
 	const [status, setStatus] = useState<AuthStatus>(() =>
 		tokenStorage.get() ? "loading" : "anonymous",
 	);
+	const queryClient = useQueryClient();
+	// ...
 
 	const logout = useCallback(() => {
 		tokenStorage.clear();
+		queryClient.clear(); // forget every cached query from this session
 		setUser(null);
 		setStatus("anonymous");
-	}, []);
+	}, [queryClient]);
 
 	// On page load: if a token is stored, ask the API who it belongs to
 	useEffect(() => {

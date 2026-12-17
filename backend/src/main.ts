@@ -45,6 +45,6 @@ async function bootstrap() {
   // Closes the database connection cleanly when the app stops
   app.enableShutdownHooks();
 
-  await app.listen(config.getOrThrow<number>('PORT'));
+  await app.listen(config.getOrThrow<number>('API_PORT'));
 }
 await bootstrap();
