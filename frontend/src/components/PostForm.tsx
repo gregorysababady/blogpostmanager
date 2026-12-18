@@ -1,5 +1,17 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import {
+	Button,
+	Card,
+	Description,
+	FieldError,
+	Input,
+	Label,
+	Spinner,
+	TextArea,
+	TextField,
+} from "@heroui/react";
+import { FloppyDisk } from "@gravity-ui/icons";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import ErrorAlert from "./ErrorAlert";
 
@@ -28,8 +40,9 @@ type PostFormProps = {
 	onCancel: () => void;
 };
 
-const inputClasses =
-	"w-full rounded-md border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 aria-invalid:border-red-500";
+function countWords(text: string) {
+	return text.trim() ? text.trim().split(/\s+/).length : 0;
+}
 
 export default function PostForm({
 	defaultValues = { title: "", content: "" },
@@ -39,92 +52,111 @@ export default function PostForm({
 	onSubmit,
 	onCancel,
 }: PostFormProps) {
-	const {
-		register,
-		handleSubmit,
-		watch,
-		formState: { errors },
-	} = useForm<PostFormValues>({
+	const { control, handleSubmit } = useForm<PostFormValues>({
 		resolver: zodResolver(postSchema),
 		defaultValues,
 	});
 
-	const titleLength = watch("title")?.length ?? 0;
+	const [title, content] = useWatch({ control, name: ["title", "content"] });
+	const titleLength = title?.length ?? 0;
+	const words = countWords(content ?? "");
 
 	return (
-		<form
-			onSubmit={handleSubmit(onSubmit)}
-			noValidate
-			className="space-y-5"
-		>
-			<ErrorAlert error={error} />
+		<form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
+			<ErrorAlert error={error} title="Could not save the post" />
 
-			<div>
-				<div className="mb-1 flex items-baseline justify-between">
-					<label htmlFor="title" className="text-sm font-medium">
-						Title
-					</label>
-					<span
-						className={`text-xs ${titleLength > TITLE_MAX_LENGTH ? "text-red-600" : "text-gray-400"}`}
-					>
-						{titleLength}/{TITLE_MAX_LENGTH}
-					</span>
-				</div>
-				<input
-					id="title"
-					type="text"
-					aria-invalid={errors.title ? "true" : "false"}
-					aria-describedby={errors.title ? "title-error" : undefined}
-					className={inputClasses}
-					{...register("title")}
-				/>
-				{errors.title && (
-					<p id="title-error" className="mt-1 text-sm text-red-600">
-						{errors.title.message}
-					</p>
-				)}
-			</div>
+			<Card className="gap-0 p-0">
+				<Card.Header className="border-b border-border px-5 py-4">
+					<Card.Title>Post details</Card.Title>
+					<Card.Description>
+						The title appears in lists; the content is shown as plain text.
+					</Card.Description>
+				</Card.Header>
 
-			<div>
-				<label
-					htmlFor="content"
-					className="mb-1 block text-sm font-medium"
-				>
-					Content
-				</label>
-				<textarea
-					id="content"
-					rows={12}
-					aria-invalid={errors.content ? "true" : "false"}
-					aria-describedby={
-						errors.content ? "content-error" : undefined
-					}
-					className={`${inputClasses} resize-y`}
-					{...register("content")}
-				/>
-				{errors.content && (
-					<p id="content-error" className="mt-1 text-sm text-red-600">
-						{errors.content.message}
-					</p>
-				)}
-			</div>
+				<Card.Content className="gap-6 px-5 py-5">
+					<Controller
+						name="title"
+						control={control}
+						render={({ field, fieldState }) => (
+							<TextField
+								fullWidth
+								isRequired
+								name={field.name}
+								value={field.value}
+								onChange={field.onChange}
+								onBlur={field.onBlur}
+								isInvalid={fieldState.invalid}
+							>
+								<Label>Title</Label>
+								<Input ref={field.ref} placeholder="A catchy title" />
+								{fieldState.error ? (
+									<FieldError>{fieldState.error.message}</FieldError>
+								) : (
+									<Description>
+										<span
+											className={
+												titleLength > TITLE_MAX_LENGTH ? "text-danger" : ""
+											}
+										>
+											{titleLength}/{TITLE_MAX_LENGTH} characters
+										</span>
+									</Description>
+								)}
+							</TextField>
+						)}
+					/>
 
-			<div className="flex justify-end gap-3">
-				<button
-					type="button"
-					onClick={onCancel}
-					className="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium hover:bg-gray-50"
-				>
-					Cancel
-				</button>
-				<button
-					type="submit"
-					disabled={isSubmitting}
-					className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
-				>
-					{isSubmitting ? "Saving…" : submitLabel}
-				</button>
-			</div>
+					<Controller
+						name="content"
+						control={control}
+						render={({ field, fieldState }) => (
+							<TextField
+								fullWidth
+								isRequired
+								name={field.name}
+								value={field.value}
+								onChange={field.onChange}
+								onBlur={field.onBlur}
+								isInvalid={fieldState.invalid}
+							>
+								<Label>Content</Label>
+								<TextArea
+									ref={field.ref}
+									rows={14}
+									placeholder="Write your post…"
+									className="resize-y leading-relaxed"
+								/>
+								{fieldState.error ? (
+									<FieldError>{fieldState.error.message}</FieldError>
+								) : (
+									<Description>
+										{words} {words === 1 ? "word" : "words"} · about{" "}
+										{Math.max(1, Math.round(words / 200))} min read
+									</Description>
+								)}
+							</TextField>
+						)}
+					/>
+				</Card.Content>
+
+				<Card.Footer className="justify-end gap-2 border-t border-border bg-surface-secondary/50 px-5 py-3">
+					<Button variant="tertiary" onPress={onCancel}>
+						Cancel
+					</Button>
+					<Button type="submit" isPending={isSubmitting}>
+						{({ isPending }) => (
+							<>
+								{isPending ? (
+									<Spinner color="current" size="sm" />
+								) : (
+									<FloppyDisk className="size-4" />
+								)}
+								{isPending ? "Saving…" : submitLabel}
+							</>
+						)}
+					</Button>
+				</Card.Footer>
+			</Card>
 		</form>
 	);
 }

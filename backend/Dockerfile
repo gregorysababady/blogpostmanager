@@ -9,7 +9,8 @@ FROM deps AS build
 COPY . .
 RUN rm -f *.tsbuildinfo \
  && DATABASE_URL="postgresql://build:build@localhost:5432/build" npx prisma generate \
- && npm run build
+ && npm run build \
+ && npm run build:scripts
 
 # 3. Final image: compiled code + production dependencies only
 FROM node:24-alpine AS runner
@@ -20,6 +21,8 @@ COPY package*.json ./
 RUN npm ci --omit=dev
 
 COPY --from=build /app/dist ./dist
+# Compiled maintenance scripts (seed, posts, user)
+COPY --from=build /app/dist-scripts ./dist-scripts
 COPY prisma ./prisma
 COPY prisma7.config.ts ./
 

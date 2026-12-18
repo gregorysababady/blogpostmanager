@@ -1,9 +1,22 @@
+import { Envelope, Key } from "@gravity-ui/icons";
 import { zodResolver } from "@hookform/resolvers/zod";
+import {
+	Alert,
+	Button,
+	Card,
+	FieldError,
+	InputGroup,
+	Label,
+	Spinner,
+	TextField,
+} from "@heroui/react";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
-import { Link, Navigate, useLocation, useNavigate } from "react-router";
+import { Controller, useForm } from "react-hook-form";
+import { Navigate, useLocation, useNavigate } from "react-router";
 import { z } from "zod";
 import { ApiError } from "../../api/client";
+import Logo from "../../components/Logo";
+import ThemeToggle from "../../components/layout/ThemeToggle";
 import { useAuth } from "../../hooks/useAuth";
 
 const loginSchema = z.object({
@@ -23,10 +36,13 @@ export default function LoginPage() {
 	const from = (location.state as { from?: string } | null)?.from ?? "/";
 
 	const {
-		register,
+		control,
 		handleSubmit,
-		formState: { errors, isSubmitting },
-	} = useForm<LoginFormValues>({ resolver: zodResolver(loginSchema) });
+		formState: { isSubmitting },
+	} = useForm<LoginFormValues>({
+		resolver: zodResolver(loginSchema),
+		defaultValues: { email: "", password: "" },
+	});
 
 	// Already logged in: no reason to show the form
 	if (status === "authenticated") {
@@ -50,87 +66,115 @@ export default function LoginPage() {
 	};
 
 	return (
-		<div className="mx-auto mt-16 max-w-sm px-4">
-			<h1 className="mb-6 text-2xl font-bold">Log in</h1>
+		<div className="relative flex min-h-screen flex-col">
+			{/* Subtle brand backdrop */}
+			<div
+				aria-hidden="true"
+				className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-linear-to-b from-accent/10 to-transparent"
+			/>
 
-			<form
-				onSubmit={handleSubmit(onSubmit)}
-				noValidate
-				className="space-y-4"
-			>
-				{serverError && (
-					<p
-						role="alert"
-						className="rounded-md bg-red-50 p-3 text-sm text-red-700"
-					>
-						{serverError}
+			<header className="relative flex items-center justify-between px-6 py-4">
+				<Logo className="h-7 w-[196px]" />
+				<ThemeToggle />
+			</header>
+
+			<main className="relative flex flex-1 items-start justify-center px-4 pt-10 pb-16 sm:pt-20">
+				<div className="w-full max-w-sm">
+					<Card className="gap-0 p-0">
+						<Card.Header className="px-6 pt-6 pb-2">
+							<Card.Title className="text-xl">Log in</Card.Title>
+							<Card.Description>
+								Welcome back. Sign in to manage your posts.
+							</Card.Description>
+						</Card.Header>
+
+						<Card.Content className="px-6 pt-4 pb-6">
+							<form
+								onSubmit={handleSubmit(onSubmit)}
+								noValidate
+								className="flex flex-col gap-4"
+							>
+								{serverError && (
+									<Alert status="danger">
+										<Alert.Indicator />
+										<Alert.Content>
+											<Alert.Title>{serverError}</Alert.Title>
+										</Alert.Content>
+									</Alert>
+								)}
+
+								<Controller
+									name="email"
+									control={control}
+									render={({ field, fieldState }) => (
+										<TextField
+											fullWidth
+											type="email"
+											autoComplete="email"
+											name={field.name}
+											value={field.value}
+											onChange={field.onChange}
+											onBlur={field.onBlur}
+											isInvalid={fieldState.invalid}
+										>
+											<Label>Email</Label>
+											<InputGroup>
+												<InputGroup.Prefix>
+													<Envelope className="size-4 text-muted" />
+												</InputGroup.Prefix>
+												<InputGroup.Input
+													ref={field.ref}
+													placeholder="you@example.com"
+												/>
+											</InputGroup>
+											<FieldError>{fieldState.error?.message}</FieldError>
+										</TextField>
+									)}
+								/>
+
+								<Controller
+									name="password"
+									control={control}
+									render={({ field, fieldState }) => (
+										<TextField
+											fullWidth
+											type="password"
+											autoComplete="current-password"
+											name={field.name}
+											value={field.value}
+											onChange={field.onChange}
+											onBlur={field.onBlur}
+											isInvalid={fieldState.invalid}
+										>
+											<Label>Password</Label>
+											<InputGroup>
+												<InputGroup.Prefix>
+													<Key className="size-4 text-muted" />
+												</InputGroup.Prefix>
+												<InputGroup.Input ref={field.ref} placeholder="••••••••" />
+											</InputGroup>
+											<FieldError>{fieldState.error?.message}</FieldError>
+										</TextField>
+									)}
+								/>
+
+								<Button type="submit" fullWidth isPending={isSubmitting} className="mt-2">
+									{({ isPending }) => (
+										<>
+											{isPending && <Spinner color="current" size="sm" />}
+											{isPending ? "Logging in…" : "Log in"}
+										</>
+									)}
+								</Button>
+							</form>
+						</Card.Content>
+					</Card>
+
+					<p className="mt-6 text-center text-xs text-muted">
+						Accounts are created by an administrator.
 					</p>
-				)}
-
-				<div>
-					<label
-						htmlFor="email"
-						className="mb-1 block text-sm font-medium"
-					>
-						Email
-					</label>
-					<input
-						id="email"
-						type="email"
-						autoComplete="email"
-						aria-invalid={errors.email ? "true" : "false"}
-						aria-describedby={
-							errors.email ? "email-error" : undefined
-						}
-						className="w-full rounded-md border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 aria-invalid:border-red-500"
-						{...register("email")}
-					/>
-					{errors.email && (
-						<p
-							id="email-error"
-							className="mt-1 text-sm text-red-600"
-						>
-							{errors.email.message}
-						</p>
-					)}
 				</div>
-
-				<div>
-					<label
-						htmlFor="password"
-						className="mb-1 block text-sm font-medium"
-					>
-						Password
-					</label>
-					<input
-						id="password"
-						type="password"
-						autoComplete="current-password"
-						aria-invalid={errors.password ? "true" : "false"}
-						aria-describedby={
-							errors.password ? "password-error" : undefined
-						}
-						className="w-full rounded-md border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 aria-invalid:border-red-500"
-						{...register("password")}
-					/>
-					{errors.password && (
-						<p
-							id="password-error"
-							className="mt-1 text-sm text-red-600"
-						>
-							{errors.password.message}
-						</p>
-					)}
-				</div>
-
-				<button
-					type="submit"
-					disabled={isSubmitting}
-					className="w-full rounded-md bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
-				>
-					{isSubmitting ? "Logging in…" : "Log in"}
-				</button>
-			</form>
+			</main>
 		</div>
 	);
 }

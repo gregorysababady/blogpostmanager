@@ -1,89 +1,114 @@
-import { Link } from "react-router";
-import PostCard from "../components/PostCard";
-import { usePosts } from "../hooks/usePosts";
+import {
+	ArrowRight,
+	Clock,
+	FileText,
+	Person,
+	Plus,
+} from "@gravity-ui/icons";
+import { Button, Card } from "@heroui/react";
+import ButtonLink from "../components/ButtonLink";
+import EmptyPosts from "../components/EmptyPosts";
+import ErrorAlert from "../components/ErrorAlert";
+import PageHeader from "../components/PageHeader";
+import PostsTable from "../components/PostsTable";
+import PostsTableSkeleton from "../components/PostsTableSkeleton";
+import StatCard from "../components/StatCard";
 import { useAuth } from "../hooks/useAuth";
+import { usePosts } from "../hooks/usePosts";
+import { formatDate } from "../utils/format-date";
+
+const RECENT_COUNT = 5;
 
 export default function HomePage() {
-	const { status } = useAuth();
+	const { user } = useAuth();
 	const { data: posts, isPending, isError, error, refetch } = usePosts();
-	const isLoggedIn = status === "authenticated";
+
+	const sorted = [...(posts ?? [])].sort(
+		(a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt),
+	);
+	const myPosts = sorted.filter((post) => post.authorId === user?.id);
+	const lastUpdate = sorted[0]?.updatedAt;
+	const greetingName = user?.email.split("@")[0];
 
 	return (
-		<main className="mx-auto max-w-6xl px-4 py-8">
-			<div className="mb-8 flex items-center justify-between gap-4">
-				<h1 className="text-3xl font-bold">Blog posts</h1>
-				{isLoggedIn && (
-					<Link
-						to="/posts/new"
-						className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
-					>
+		<>
+			<PageHeader
+				title={`Welcome back${greetingName ? `, ${greetingName}` : ""}`}
+				description="Here's what's happening on your blog."
+				actions={
+					<ButtonLink to="/posts/new">
+						<Plus className="size-4" />
 						New post
-					</Link>
-				)}
-			</div>
+					</ButtonLink>
+				}
+			/>
 
-			{isPending && (
-				<div
-					className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
-					aria-busy="true"
-				>
-					{Array.from({ length: 6 }, (_, i) => (
-						<div
-							key={i}
-							className="h-40 animate-pulse rounded-lg bg-gray-100"
+			<section
+				aria-label="Statistics"
+				className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+			>
+				<StatCard
+					label="Total posts"
+					icon={FileText}
+					value={isPending ? "—" : sorted.length}
+					hint="Across all authors"
+				/>
+				<StatCard
+					label="Your posts"
+					icon={Person}
+					value={isPending ? "—" : myPosts.length}
+					hint={
+						sorted.length
+							? `${Math.round((myPosts.length / sorted.length) * 100)}% of the blog`
+							: "Nothing published yet"
+					}
+				/>
+				<StatCard
+					label="Last activity"
+					icon={Clock}
+					value={lastUpdate ? formatDate(lastUpdate) : "—"}
+					hint="Most recent create or edit"
+				/>
+			</section>
+
+			<Card className="gap-0 overflow-hidden p-0">
+				<Card.Header className="flex-row items-center justify-between border-b border-border px-5 py-4">
+					<div>
+						<Card.Title>Recent posts</Card.Title>
+						<Card.Description>
+							The {RECENT_COUNT} most recently updated posts
+						</Card.Description>
+					</div>
+					<ButtonLink to="/posts" variant="ghost" size="sm">
+						View all
+						<ArrowRight className="size-4" />
+					</ButtonLink>
+				</Card.Header>
+
+				{isPending && <PostsTableSkeleton rows={RECENT_COUNT} />}
+
+				{isError && (
+					<div className="p-5">
+						<ErrorAlert
+							error={error}
+							title="Could not load the posts"
+							action={
+								<Button size="sm" variant="danger" onPress={() => refetch()}>
+									Retry
+								</Button>
+							}
 						/>
-					))}
-				</div>
-			)}
+					</div>
+				)}
 
-			{isError && (
-				<div
-					role="alert"
-					className="rounded-md bg-red-50 p-4 text-red-700"
-				>
-					<p className="mb-2">
-						Could not load the posts: {error.message}
-					</p>
-					<button
-						type="button"
-						onClick={() => refetch()}
-						className="text-sm font-medium underline"
-					>
-						Try again
-					</button>
-				</div>
-			)}
-
-			{posts && posts.length === 0 && (
-				<div className="rounded-lg border border-dashed border-gray-300 p-12 text-center text-gray-500">
-					<p className="mb-2">No posts yet.</p>
-					{isLoggedIn ? (
-						<Link
-							to="/posts/new"
-							className="font-medium text-blue-600 hover:underline"
-						>
-							Write the first one
-						</Link>
-					) : (
-						<Link
-							to="/login"
-							className="font-medium text-blue-600 hover:underline"
-						>
-							Log in to write the first one
-						</Link>
-					)}
-				</div>
-			)}
-
-			{posts && posts.length > 0 && (
-				<ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-					{posts.map((post) => (
-						<li key={post.id}>
-							<PostCard post={post} />
-						</li>
-					))}
-				</ul>
-			)}
-		</main>
+				{posts && (
+					<PostsTable
+						posts={sorted.slice(0, RECENT_COUNT)}
+						currentUserId={user?.id}
+						emptyState={<EmptyPosts />}
+					/>
+				)}
+			</Card>
+		</>
 	);
 }

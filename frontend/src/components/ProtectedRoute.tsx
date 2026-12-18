@@ -1,5 +1,6 @@
 import { Navigate, Outlet, useLocation } from "react-router";
 import { useAuth } from "../hooks/useAuth";
+import Spinner from "./Spinner";
 
 /**
  * Wraps routes that require a logged-in user.
@@ -12,12 +13,8 @@ export default function ProtectedRoute() {
 	// Session still being restored from the stored token: wait, don't redirect yet
 	if (status === "loading") {
 		return (
-			<div
-				className="flex justify-center py-16"
-				aria-busy="true"
-				aria-label="Loading"
-			>
-				<span className="h-8 w-8 animate-spin rounded-full border-4 border-gray-200 border-t-blue-600" />
+			<div className="flex min-h-screen items-center justify-center">
+				<Spinner label="Restoring your session" />
 			</div>
 		);
 	}

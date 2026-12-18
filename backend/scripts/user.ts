@@ -186,10 +186,11 @@ async function connect(): Promise<PrismaClient> {
 
   try {
     await prisma.$queryRaw`SELECT 1`;
-  } catch {
+  } catch (error) {
     await prisma.$disconnect();
+    const reason = error instanceof Error ? error.message.split('\n').filter(Boolean).pop() : String(error);
     throw new CancelledError(
-      'Could not connect to the database. Check the password, and that Postgres is running (npm run db:dev).',
+      `Could not connect to the database: ${reason}\nCheck the password, and that Postgres is running and exposed on this port (npm run db:dev).`,
     );
   }
 

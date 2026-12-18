@@ -1,11 +1,13 @@
-export default function Spinner() {
+import { Spinner as HeroSpinner } from "@heroui/react";
+
+export default function Spinner({ label = "Loading" }: { label?: string }) {
 	return (
 		<div
-			className="flex justify-center py-16"
+			className="flex flex-col items-center justify-center gap-3 py-24 text-sm text-muted"
 			aria-busy="true"
-			aria-label="Loading"
 		>
-			<span className="h-8 w-8 animate-spin rounded-full border-4 border-gray-200 border-t-blue-600" />
+			<HeroSpinner size="lg" aria-label={label} />
+			<span>{label}…</span>
 		</div>
 	);
 }

@@ -19,11 +19,12 @@ services:
             retries: 10
 
     api:
+        image: ${IMAGE_PREFIX:-ghcr.io/gregorysababady/blogpostmanager}-api:${IMAGE_TAG:-latest}
         build: ./backend
         restart: unless-stopped
         environment:
             NODE_ENV: production
-            PORT: 8080
+            API_PORT: 8080 # port inside the container (nginx.conf proxies to api:8080)
             DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}?schema=public
             JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
             JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1h}
@@ -38,7 +39,7 @@ services:
             test:
                 [
                     "CMD-SHELL",
-                    "wget -qO- ${API_URL:-http://localhost:8080}/api/health || exit 1",
+                    "wget -qO- http://localhost:8080/api/health || exit 1",
                 ]
             interval: 10s
             timeout: 5s
@@ -46,6 +47,7 @@ services:
             start_period: 15s
 
     web:
+        image: ${IMAGE_PREFIX:-ghcr.io/gregorysababady/blogpostmanager}-web:${IMAGE_TAG:-latest}
         build: ./frontend
         restart: unless-stopped
         depends_on:
