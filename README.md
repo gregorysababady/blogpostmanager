@@ -98,7 +98,7 @@ On every start, the database is migrated and the test account is created (or its
 | --------- | ----------------------- | ----------------------------------------------- |
 | `--port`  | `3000`                  | Website port on this machine                    |
 | `--email` | `user.test@example.com` | Test account email                              |
-| `--tag`   | `latest`                | Image tag to run, e.g. `sha-3f54d69` or `1.0.0` |
+| `--tag`   | `latest`                | Image tag to run, e.g. `sha-ee95944` or `1.0.0` |
 | `--force` |                         | New secrets and password, even if `.env` exists |
 
 Running it again keeps the existing `.env` (same secrets and password) and only applies the options you pass.

@@ -9,7 +9,7 @@
  * Options:
  *   --port 3000          website port on this machine
  *   --email you@x.com    test account email
- *   --tag latest         image tag to run (e.g. sha-3f54d69, 1.0.0)
+ *   --tag latest         image tag to run (e.g. sha-ee95944, 1.0.0)
  *   --force              new secrets and password, even if .env exists
  *
  * Safe to run again: an existing .env is kept (same secrets, same password);
