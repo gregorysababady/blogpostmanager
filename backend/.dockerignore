@@ -1,7 +1,8 @@
 node_modules
 dist
+dist-scripts
 coverage
 .env
 .env.*
 src/prisma/generated
-*.tsbuildinfodist-scripts
+*.tsbuildinfo
