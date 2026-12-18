@@ -130,8 +130,7 @@ export default function PostForm({
 									<FieldError>{fieldState.error.message}</FieldError>
 								) : (
 									<Description>
-										{words} {words === 1 ? "word" : "words"} · about{" "}
-										{Math.max(1, Math.round(words / 200))} min read
+										{words} {words === 1 ? "word" : "words"}
 									</Description>
 								)}
 							</TextField>
