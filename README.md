@@ -73,6 +73,33 @@ Both images are configured at startup with environment variables; nothing is bak
 | `blogpostmanager-api`  | The API (NestJS + Prisma), listens on port 8080                |
 | `blogpostmanager-web`  | Nginx serving the website and forwarding `/api/` to the API    |
 
+### Quick start (images only, no clone)
+
+All you need is Docker. In an empty folder (Git Bash on Windows):
+
+```bash
+# 1. Download the compose file
+curl -fsSLO https://raw.githubusercontent.com/gregorysababady/blogpostmanager/master/docker-compose.yml
+
+# 2. Create .env with the database login and a JWT secret
+cat > .env <<EOF
+POSTGRES_USER=blog
+POSTGRES_PASSWORD=$(openssl rand -hex 16)
+POSTGRES_DB=blog
+JWT_SECRET=$(openssl rand -hex 48)
+EOF
+
+# 3. Pull the images and start
+docker compose up -d --wait
+
+# 4. Create an account to log in with (prints its password)
+docker compose exec api node dist-scripts/scripts/seed.js
+```
+
+Open **http://localhost:3000**. Defaults: website on port 3000, API on port 8080, `latest` images. To change them, add
+`APP_PORT`, `API_PORT`, `CORS_ORIGIN` (the website's address) or `IMAGE_TAG` (e.g. `sha-973a9a1`) to `.env`.
+Stop with `docker compose down` (add `-v` to also delete the data).
+
 ### With this repository
 
 ```bash
