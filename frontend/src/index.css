@@ -49,6 +49,29 @@
 		box-shadow: none;
 	}
 
+	/*
+	 * Input group prefix/suffix: HeroUI sizes them with h-full, but the group
+	 * only has a min-height, so the divider shrinks to the icon's height.
+	 * Stretch them so the divider spans the whole field.
+	 */
+	.input-group__prefix,
+	.input-group__suffix {
+		align-self: stretch;
+		height: auto;
+	}
+
+	/*
+	 * HeroUI drops the input's inline padding next to a prefix/suffix, which
+	 * leaves the text touching the divider. Restore it so the gap after the
+	 * divider matches the one before it (px-3).
+	 */
+	.input-group:has([data-slot="input-group-prefix"]) .input-group__input {
+		padding-inline-start: --spacing(3);
+	}
+	.input-group:has([data-slot="input-group-suffix"]) .input-group__input {
+		padding-inline-end: --spacing(3);
+	}
+
 	/* Crisper, rectangular buttons instead of pills */
 	.button {
 		border-radius: var(--radius);
