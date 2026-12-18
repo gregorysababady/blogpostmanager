@@ -1,16 +1,16 @@
 # The Green Writer — Blog Post Manager
 
-Une application web pour écrire et gérer des articles de blog.
+A web application for writing and managing blog posts.
 
-## Lancer l'application (une seule commande)
+## Run the app (one command)
 
-Il faut seulement **Docker Desktop**, installé et ouvert ([télécharger](https://docs.docker.com/get-docker/)).
+All you need is **Docker Desktop**, installed and running ([download](https://docs.docker.com/get-docker/)).
 
 ```bash
 ./scripts/setup.sh
 ```
 
-À la fin, le terminal affiche :
+When it finishes, the terminal shows:
 
 ```
   Test account ready — log in at http://localhost:3000
@@ -19,56 +19,56 @@ Il faut seulement **Docker Desktop**, installé et ouvert ([télécharger](https
   Password  ••••••••••••••
 ```
 
-Ouvrez **http://localhost:3000** et connectez-vous avec cet email et ce mot de passe.
+Open **http://localhost:3000** and log in with that email and password.
 
-### Ce que fait le script
+### What the script does
 
-1. Crée les fichiers de configuration (`.env`, `.env.production`) s'ils n'existent pas.
-2. Génère une clé secrète (`JWT_SECRET`) qui sécurise les connexions.
-3. Démarre l'application : base de données, API et site web.
-4. Crée un compte de test avec 12 articles, puis affiche son mot de passe.
+1. Creates the configuration files (`.env`, `.env.production`) if they don't exist.
+2. Generates a secret key (`JWT_SECRET`) that secures logins.
+3. Starts the app: database, API and website.
+4. Creates a test account with 12 posts, then shows its password.
 
-Vous pouvez le relancer sans risque : la configuration est conservée et un **nouveau mot de passe** est affiché.
+It's safe to run again: your configuration is kept and a **new password** is shown.
 
-> Pour utiliser les images déjà publiées sur GitHub au lieu de les construire :
+> To use the images already published on GitHub instead of building them:
 > `./scripts/setup.sh --pull`
 
-## Commandes utiles
+## Useful commands
 
-| Je veux…                         | Commande                                                         |
+| I want to…                       | Command                                                          |
 | -------------------------------- | ---------------------------------------------------------------- |
-| Arrêter l'application            | `docker compose down`                                            |
-| Ajouter 50 articles de test      | `docker compose exec api node dist-scripts/scripts/posts.js --count 50` |
-| Obtenir un nouveau mot de passe  | `./scripts/setup.sh`                                             |
-| Tout effacer (données comprises) | `docker compose down -v`                                         |
+| Stop the app                     | `docker compose down`                                            |
+| Add 50 test posts                | `docker compose exec api node dist-scripts/scripts/posts.js --count 50` |
+| Get a new password               | `./scripts/setup.sh`                                             |
+| Erase everything (data included) | `docker compose down -v`                                         |
 
-## Comment c'est organisé
+## How it's organized
 
 ```
-frontend/   le site web (React)          → http://localhost:3000
-backend/    l'API et les scripts         → http://localhost:8080/api
-scripts/    setup.sh, le script d'installation
+frontend/   the website (React)          → http://localhost:3000
+backend/    the API and scripts          → http://localhost:8080/api
+scripts/    setup.sh, the setup script
 ```
 
-- `backend/scripts/seed.ts` : crée le compte de test et ses articles.
-- `backend/scripts/posts.ts` : ajoute des articles de test à un compte.
-- `backend/scripts/user.ts` : liste ou crée des comptes (`npm run user`).
+- `backend/scripts/seed.ts`: creates the test account and its posts.
+- `backend/scripts/posts.ts`: adds test posts to an account.
+- `backend/scripts/user.ts`: lists or creates accounts (`npm run user`).
 
-## Publication des images
+## Image publishing
 
-À chaque push sur `master` (ou `main`), GitHub construit et publie automatiquement deux images :
+On every push to `master` (or `main`), GitHub automatically builds and publishes two images:
 
 - `ghcr.io/gregorysababady/blogpostmanager-api`
 - `ghcr.io/gregorysababady/blogpostmanager-web`
 
-Elles sont privées par défaut. Pour qu'une autre personne puisse les télécharger avec `--pull`, rendez-les publiques
-(GitHub → *Packages* → l'image → *Package settings*) ou demandez-lui de se connecter avec `docker login ghcr.io`.
+They are private by default. For someone else to download them with `--pull`, make them public
+(GitHub → *Packages* → the image → *Package settings*) or ask them to log in with `docker login ghcr.io`.
 
-## Développement local (sans Docker pour le code)
+## Local development (without Docker for the code)
 
 ```bash
-npm run db:dev                          # démarre seulement la base de données
+npm run db:dev                          # starts only the database
 cd backend && npm install && npm run start:dev
 cd frontend && npm install && npm run dev
-cd backend && npm run seed              # compte de test + articles
+cd backend && npm run seed              # test account + posts
 ```
