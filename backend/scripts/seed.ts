@@ -9,7 +9,6 @@
  *
  * Optional environment variables: SEED_EMAIL, SEED_PASSWORD, SEED_POSTS, APP_URL.
  */
-import { randomInt } from 'node:crypto';
 import { hash } from 'bcryptjs';
 import {
   normalizeEmail,
@@ -19,13 +18,8 @@ import {
 } from '../src/auth/password.js';
 import { connect } from './lib/db.js';
 import { generatePosts } from './lib/fake-posts.js';
+import { generatePassword } from './lib/secrets.js';
 import { DEFAULT_SEED_POSTS, DEFAULT_TEST_EMAIL } from './seed.config.js';
-
-/** Easy-to-type password: no look-alike characters (0/O, 1/l/I). */
-function generatePassword(length = 14): string {
-  const alphabet = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  return Array.from({ length }, () => alphabet[randomInt(alphabet.length)]).join('');
-}
 
 async function main(): Promise<void> {
   const email = normalizeEmail(process.env.SEED_EMAIL || DEFAULT_TEST_EMAIL);
@@ -76,8 +70,10 @@ async function main(): Promise<void> {
 
   Email     ${email}
   Password  ${password}
-└──────────────────────────────────────────────┘
-(Running this script again gives a new password.)`);
+└──────────────────────────────────────────────┘`);
+    if (!process.env.SEED_PASSWORD) {
+      console.log('(Running this script again gives a new password.)');
+    }
   } finally {
     await prisma.$disconnect();
   }
