@@ -53,6 +53,8 @@ scripts/    setup.sh, the setup script
 - `backend/scripts/seed.ts`: creates the test account and its posts.
 - `backend/scripts/posts.ts`: adds test posts to an account.
 - `backend/scripts/user.ts`: lists or creates accounts (`npm run user`).
+- `backend/scripts/config.ts`: writes a ready-to-run `docker-compose.yml` and `.env` for the published images
+  (see [Quick start](#quick-start-images-only-no-clone)).
 
 ## Image publishing
 
@@ -61,8 +63,7 @@ On every push to `master` (or `main`), GitHub automatically builds and publishes
 - `ghcr.io/gregorysababady/blogpostmanager-api`
 - `ghcr.io/gregorysababady/blogpostmanager-web`
 
-They are private by default. For someone else to download them with `--pull`, make them public
-(GitHub → *Packages* → the image → *Package settings*) or ask them to log in with `docker login ghcr.io`.
+Both images are public: anyone can pull them without `docker login`.
 
 ## Run from the published images
 
@@ -75,30 +76,38 @@ Both images are configured at startup with environment variables; nothing is bak
 
 ### Quick start (images only, no clone)
 
-All you need is Docker. In an empty folder (Git Bash on Windows):
+All you need is Docker. In an empty folder:
 
 ```bash
-# 1. Download the compose file
-curl -fsSLO https://raw.githubusercontent.com/gregorysababady/blogpostmanager/master/docker-compose.yml
+# 1. Pull the API image (it holds the config script)
+docker pull ghcr.io/gregorysababady/blogpostmanager-api
 
-# 2. Create .env with the database login and a JWT secret
-cat > .env <<EOF
-POSTGRES_USER=blog
-POSTGRES_PASSWORD=$(openssl rand -hex 16)
-POSTGRES_DB=blog
-JWT_SECRET=$(openssl rand -hex 48)
-EOF
+# 2. Write docker-compose.yml and .env (random secrets, test account) into this folder
+docker run --rm -v "${PWD}:/out" ghcr.io/gregorysababady/blogpostmanager-api node dist-scripts/scripts/config.js
 
-# 3. Pull the images and start
+# 3. Download the other images and start everything
 docker compose up -d --wait
-
-# 4. Create an account to log in with (prints its password)
-docker compose exec api node dist-scripts/scripts/seed.js
 ```
 
-Open **http://localhost:3000**. Defaults: website on port 3000, API on port 8080, `latest` images. To change them, add
-`APP_PORT`, `API_PORT`, `CORS_ORIGIN` (the website's address) or `IMAGE_TAG` (e.g. `sha-973a9a1`) to `.env`.
-Stop with `docker compose down` (add `-v` to also delete the data).
+Step 2 prints the address and the test account's email and password. Open **http://localhost:3000** and log in.
+On every start, the database is migrated and the test account is created (or its password reset to the one in `.env`).
+
+`config.js` options:
+
+| Option    | Default                 | Purpose                                         |
+| --------- | ----------------------- | ----------------------------------------------- |
+| `--port`  | `3000`                  | Website port on this machine                    |
+| `--email` | `user.test@example.com` | Test account email                              |
+| `--tag`   | `latest`                | Image tag to run, e.g. `sha-3f54d69` or `1.0.0` |
+| `--force` |                         | New secrets and password, even if `.env` exists |
+
+Running it again keeps the existing `.env` (same secrets and password) and only applies the options you pass.
+You can also edit `.env` directly, then run `docker compose up -d --wait` again.
+
+- Stop: `docker compose down` (add `-v` to also delete the data)
+- Update: `docker compose pull`, then `docker compose up -d --wait`
+- In Command Prompt (cmd), use `-v "%cd%:/out"` instead of `-v "${PWD}:/out"`.
+- On Linux, add `--user "$(id -u):$(id -g)"` to the `docker run` command so the files belong to you.
 
 ### With this repository
 
